@@ -1,0 +1,24 @@
+{
+  "updated": "2026-12-13",
+  "added": 3,
+  "articles": [
+    {
+      "published": "2026-11-13",
+      "title": "반도체 테크 세미나",
+      "category": "기술지원",
+      "url": "https://news.samsungsemiconductor.com/kr/칩스케치-ai-반도체-기술의-내일을-함께-열다-2026-반/"
+    },
+    {
+      "published": "2026-09-04",
+      "title": "협력회사 안전경영대회",
+      "category": "ESG",
+      "url": "https://news.samsungsemiconductor.com/kr/칩스케치-현장의-목소리가-모여-완성하는-안전문화-20/"
+    },
+    {
+      "published": "2026-04-03",
+      "title": "DS부문 상생협력 DAY",
+      "category": "협력사 소통",
+      "url": "https://news.samsung.com/kr/삼성전자-ds부문-2026년-상생협력-day-개최"
+    }
+  ]
+}

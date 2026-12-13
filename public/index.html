@@ -473,6 +473,9 @@ body.home{--extra:clamp(440px,70svh,650px)}
 @media(max-width:600px){.city-phase{font-size:clamp(13px,3.75vw,16px)}}
 @media(max-height:640px){#city .city-meter{margin:4px 0 10px}}
 @media(min-width:951px){.city-layout{width:min(89%,1350px)}#city figure{width:62%;margin:0 -5% 0 -2%}.city-stage{justify-content:center}}
+</style><style>.withnote{margin:28px 0 40px;display:flex;align-items:center;gap:32px;background:var(--surface);padding:24px 32px;border-radius:6px}.withnote img{width:144px;height:auto;border-radius:8px}.withnote h2,#support .withnote h2{font-size:clamp(20px,2vw,28px);margin:0 0 8px}.withnote p{margin:0 0 10px;color:var(--muted)}
+.winners{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}.winners>a{padding:28px 0;border-top:1px solid var(--line);display:grid;gap:8px}.winners strong{display:flex;justify-content:space-between;font-size:clamp(22px,2vw,32px)}.winners small,.winners a:hover strong{color:var(--link)}.credit{font-size:15px;color:var(--muted)}.credit a{text-decoration:underline}
+@media(max-width:650px){.winners{grid-template-columns:1fr}.withnote{padding:16px;gap:14px;align-items:flex-start}.withnote img{width:76px}.withnote p,.withnote a{font-size:15px}.withnote h2{font-size:19px}}
 </style></head>
 <body>
 <a class="skip" href="#content">본문 바로가기</a>
@@ -518,8 +521,43 @@ nav.innerHTML=pages.map(k=>'<a href="#'+k+'">'+names[k]+'</a>').join('')
 document.addEventListener('click',e=>{if(!e.target.closest('header')||e.target.closest('a'))toggle(false)})
 const titles={about:'함께 성장하는 반도체 생태계',programs:'성장의 모든 순간을 함께합니다',stories:'함께 만든 변화, 함께 이룬 성장',news:'오늘의 상생, 내일의 가능성',media:'WITH CITY 영상관',insight:'데이터로 보는 상생협력 소식'}
 const brand='DS WITH는 반도체 상생협력을 주제로 한 비공식 디자인 시안입니다. 삼성전자의 공식 서비스가 아니며 영상의 건축물과 이중 루프는 가상의 조형물입니다.'
-const empty='현재 공개된 소식이 없습니다.'
-const guide=()=>'<p>'+empty+'</p>'
+const day='https://news.samsung.com/kr/삼성전자-ds부문-2026년-상생협력-day-개최'
+const winners=[
+ ['케이씨텍','기술혁신','최우수상','반도체 소재 국산화',1],
+ ['코미코','품질혁신','최우수상','설비 부품의 출하 품질 관리',2],
+ ['린데코리아','ESG','우수상','태양광 발전과 공장 효율 개선',3],
+ ['원익아이피에스','비용효율화','최우수상','장비 국산화와 투자 효율 개선',2]
+]
+function withGuide(where){
+ const [title,note,target,action]=({
+ home:['위드와 함께 보는 상생협력','기술과 품질, 환경과 투자 효율까지. 네 곳의 협력사가 어떤 분야에서 상을 받았는지 살펴보세요.','stories','수상 기업 보기'],
+ news:['위드의 뉴스 안내','관심 분야를 고르거나 행사명을 검색하세요. 제목을 누르면 공식 뉴스룸 원문이 열립니다.','insight','분야별 소식 보기'],
+ stories:['위드의 우수사례 안내','2026년 DS부문 상생협력 DAY에서 수상한 기업 중 네 곳을 소개합니다.','news','관련 소식 보기'],
+ programs:['위드의 분야별 안내','아홉 가지 협력 분야와 도시 속 건축물이 어떻게 연결되는지 살펴보세요.','media','도시 영상 보기'],
+ media:['안녕하세요, 위드입니다','반도체 칩을 모티브로 한 DS WITH의 비공식 안내 캐릭터입니다. 도시의 두 고리가 만나는 중앙 광장을 찾아보세요.','home','도시 둘러보기']
+ })[where]
+ return '<aside class="withnote" aria-label="위드 안내"><img src="with-240.webp" srcset="with-240.webp 1x, with-480.webp 2x" width="144" height="144" loading="lazy" alt="엄지를 든 안내 캐릭터 위드"><div><h2>'+title+'</h2><p>'+note+'</p>'+link(target,action)+'</div></aside>'
+}
+function awards(id){
+ if(/^[0-3]$/.test(id)){
+ const [name,area,prize,focus,idx]=winners[Number(id)]
+ return '<article class="detail"><small>2026.04.03 · DS부문 상생협력 DAY</small><h2>'+name+'</h2><h3>'+area+' 부문 '+prize+'</h3><p>주요 활동은 '+focus+'입니다.</p><p>'+external(day,'삼성전자 뉴스룸 수상 발표 원문')+'</p>'+link('programs/'+idx,programs[idx].name+' 알아보기')+'<p>'+link('stories','전체 사례')+'</p></article>'
+ }
+ return '<div class="winners">'+winners.map(([name,area,prize,focus],i)=>'<a href="#stories/'+i+'"><small>'+area+' · '+prize+'</small><strong>'+name+' <span aria-hidden="true">↗</span></strong><span>'+focus+'</span></a>').join('')+'</div><p class="credit">2026.04.03　'+external(day,'삼성전자 뉴스룸 · 수상 발표 원문')+'</p>'
+}
+function prepare(feed){
+ if(!feed.articles?.length)throw Error()
+ const result=feed.articles.map(r=>{
+ const u=new URL(r.url)
+ if(!['https://news.samsung.com','https://news.samsungsemiconductor.com'].includes(u.origin)||!u.pathname.startsWith('/kr/')||u.search||u.hash||u.username||u.password||!/^\d{4}-\d{2}-\d{2}$/.test(r.published))throw Error()
+ const press=u.hostname==='news.samsung.com'
+ return {...r,url:u.href,source:press?'삼성전자 뉴스룸':'삼성전자 반도체 뉴스룸',press,official:true,group:r.published+'-'+r.title,id:u.href,keywords:[r.category,'상생협력',...(u.href===new URL(day).href?winners.flatMap(w=>w.slice(0,4)):[])]}
+ })
+ db=feed;articles=result;groups=Object.create(null)
+ for(const a of articles)(groups[a.group]??=[]).push(a)
+ events=articles.filter(a=>/세미나|대회|DAY|교육|행사/.test(a.title)).map(a=>a.id)
+}
+
 const vision='기술과 신뢰를 연결하고 함께 성장하는 협력을 통해 지속 가능한 반도체 생태계를 지향합니다.'
 const values=[['TRUST','신뢰','공개된 근거와 정직한 소통'],['INNOVATION','혁신','현장의 문제를 푸는 공동 연구'],['GROWTH','성장','기술과 사람에 대한 투자'],['TOGETHER','동행','2·3차 협력사까지 잇는 협력']]
 function pillars(){
@@ -547,6 +585,8 @@ function topic(i){
 function home(){
  return hero()+'<div id="support" tabindex="-1">'+feature('상생협력 소개','협력이 만드는 더 큰 가능성',vision,pillars()+link('about','상생협력 소개'))+'</div>'+
  feature('지원 분야','도시를 만드는 아홉 가지 협력','분야를 선택해 도시 속 건축물의 의미를 살펴보세요.',highlights(),'tint')+
+ feature('뉴스룸','최근 소식','제목을 선택하면 공식 뉴스룸 원문이 열립니다.',list(articles.slice(0,3))+link('news','뉴스 전체 보기'))+
+ feature('우수사례','함께 만든 변화','2026년 DS부문 상생협력 DAY 수상 기업 네 곳을 소개합니다.',withGuide('home')+awards())+
  feature('미디어','WITH CITY','아홉 건축물이 자라나 하나의 도시로 이어집니다.',link('media','영상으로 보기'))
 }
 function foot(){
@@ -564,11 +604,11 @@ function list(rows){
  ${p<0?esc(a.category):link('programs/'+p,esc(a.category))}</article>`
  }).join('')||'<p role="status">'+(articles.length?'조건에 맞는 기사가 없습니다.':'현재 공개할 수 있는 기사가 없습니다.')+'</p>'
 }
-const time=()=>db.updated?new Date(db.updated).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' KST':'등록된 소식 없음'
+const time=()=>db.updated?new Date(db.updated+'T00:00:00+09:00').toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'등록된 소식 없음'
 function news(){
  const years=[...new Set(articles.map(a=>a.published.slice(0,4)))]
  const select=(key,label,values)=>'<select name="'+key+'" aria-label="'+label+'"><option value="">'+label+'</option>'+values.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'
- return `${guide('news')}<p class="status">마지막 데이터 반영 · ${time()}　최근 추가 ${db.added}건　누적 ${articles.length}건</p>
+ return `${withGuide('news')}<p class="status">마지막 데이터 반영 · ${time()}　최근 등록 ${db.added}건　누적 ${articles.length}건</p>
  <div role="tablist" aria-label="소식 분류"><button role="tab" id="tab-news" aria-controls="board">뉴스</button><button role="tab" id="tab-notice" aria-controls="board">공지사항</button></div>
  <section id="board" role="tabpanel" tabindex="0"><form id="filters" role="search"><input name="q" type="search" placeholder="기사 제목 또는 출처 검색…" aria-label="기사 검색" autocomplete="off">
  ${select('year','전체 연도',years)}${select('month','전체 월',Array.from({length:12},(_,i)=>num(i+1)))}
@@ -616,19 +656,19 @@ function stats(){
  <h2>기사 ${articles.length}건 · 홍보 소재 ${Object.keys(groups).length}건</h2>
 
  ${bars('월별 기사',tally(a=>a.published.slice(0,7)))}${bars('분야별 비중',tally(a=>a.category))}
- <h2>소재별 확산</h2>${Object.values(groups).sort((a,b)=>b.length-a.length).map(g=>'<p>'+link('news/group/'+encodeURIComponent(g[0].group),esc(g[0].title)+' · '+g.length+'건')+'</p>').join('')}`
+ <h2>소재별 원문 보기</h2>${Object.values(groups).sort((a,b)=>b.length-a.length).map(g=>'<p>'+link('news/group/'+encodeURIComponent(g[0].group),esc(g[0].title)+' · '+g.length+'건')+'</p>').join('')}`
 }
-function body(k,id){
+function body(k,id,g){
  if(k==='about')return '<div class="detail"><h2>Together We Grow</h2><p>'+brand+'</p><p>'+vision+'</p></div>'+pillars()+link('programs','아홉 가지 지원 분야')
  if(k==='programs'){
-  if(!/^[0-8]$/.test(id))return programList()
+  if(!/^[0-8]$/.test(id))return withGuide('programs')+programList()
   const p=programs[Number(id)]
-  return '<article class="detail"><h2>'+p.name+' · '+p.building+'</h2><h3>'+p.headline+'</h3><p>'+p.intro+'</p><p>이 화면은 협력 분야를 설명하기 위한 시안입니다. 실제 지원 조건과 신청 일정은 공식 공고에서 확인하세요.</p>'+link('programs','지원 분야 목록')+'</article>'
+  return '<article class="detail"><h2>'+p.name+' · '+p.building+'</h2><h3>'+p.headline+'</h3><p>'+p.intro+'</p><p>이 화면은 협력 분야를 설명하기 위한 시안입니다. 실제 지원 조건과 신청 일정은 공식 공고에서 확인하세요.</p>'+winners.map((w,i)=>w[4]===Number(id)?'<p>'+link('stories/'+i,w[0]+' 수상 사례')+'</p>':'').join('')+list(articles.filter(r=>r.category===p.name))+link('programs','지원 분야 목록')+'</article>'
  }
- if(k==='stories')return '<p>현재 공개된 협력사 사례가 없습니다.</p>'+link('programs','지원 분야 알아보기')
- if(k==='news')return news()
- if(k==='media')return '<video style="width:100%;height:auto" controls playsinline preload="none" poster="DS-WITH-city-poster.webp" src="DS-WITH-city-web.mp4" aria-label="WITH CITY 무음 영상"></video><p>9개 분야의 건축물이 자라나고 통로로 연결됩니다. 마지막에는 도시가 두 고리 모양을 이룹니다.</p>'+link('home','스크롤로 체험하기')
- return '<p>공개된 소식이 등록되면 분야별 통계를 표시합니다.</p>'+link('news','뉴스룸')
+ if(k==='stories')return id?awards(id):withGuide('stories')+awards()
+ if(k==='news')return id==='group'?link('news','전체 뉴스')+list(groups[g]||[]):news()
+  if(k==='media')return withGuide('media')+'<video style="width:100%;height:auto" controls playsinline preload="none" poster="DS-WITH-city-poster.webp" src="DS-WITH-city-web.mp4" aria-label="WITH CITY 무음 영상"></video><p>9개 분야의 건축물이 자라나고 통로로 연결됩니다. 마지막에는 도시가 두 고리 모양을 이룹니다.</p>'+link('home','스크롤로 체험하기')
+ return stats()
 }
 let redraw,releaseCity=()=>{}
 function frame(){redraw?.()}
@@ -717,5 +757,41 @@ function render(){
  if(route==='home')frame()
  if(id==='search')$('input').focus()
 }
-programs=[{"name": "금융지원", "display": "금융지원", "english": "WITH CITY · 01", "headline": "설비 투자와 연구 개발에 필요한 자금", "intro": "높이가 다른 두 타워가 나란히 섭니다. 기업마다 다른 성장 단계와 투자 수요를 표현했습니다.", "building": "금융센터"}, {"name": "기술지원", "display": "기술지원", "english": "WITH CITY · 02", "headline": "공동 연구와 기술 교류", "intro": "층이 겹쳐지는 둥근 연구동은 서로 다른 기술이 만나 새로운 가능성을 만드는 과정을 담았습니다.", "building": "기술 연구센터"}, {"name": "제조혁신", "display": "제조혁신", "english": "WITH CITY · 03", "headline": "공정 개선과 품질 향상", "intro": "규칙적인 지붕과 생산동으로 반복되는 공정과 그 안에서 이루어지는 개선을 나타냈습니다.", "building": "스마트팩토리"}, {"name": "ESG", "display": "ESG", "english": "WITH CITY · 04", "headline": "환경과 안전을 생각하는 공급망", "intro": "층마다 정원을 둔 건물로 생산과 환경이 공존하는 현장을 상상했습니다.", "building": "친환경 캠퍼스"}, {"name": "인재육성", "display": "인재육성", "english": "WITH CITY · 05", "headline": "현장 교육과 전문 인력 양성", "intro": "강의동과 실습동을 잇는 회랑으로 배움이 현장 경험으로 이어지는 모습을 표현했습니다.", "building": "아카데미"}, {"name": "정보보호", "display": "정보보호", "english": "WITH CITY · 06", "headline": "기술과 정보를 보호하는 방법", "intro": "촘촘한 외벽은 기술과 정보를 지키며 협력하는 관계를 상징합니다.", "building": "디지털 보안센터"}, {"name": "협력사 종합평가", "display": "협력사 종합평가", "english": "WITH CITY · 07", "headline": "품질과 역량을 점검하는 과정", "intro": "두 동 사이의 다리로 진단과 개선 사이의 연결을 표현했습니다.", "building": "경쟁력 혁신센터"}, {"name": "협력사 소통", "display": "협력사 소통", "english": "WITH CITY · 08", "headline": "현장의 목소리를 나누는 공간", "intro": "두 고리가 만나는 중앙 광장은 서로 다른 기업이 의견을 나누는 공간입니다.", "building": "커뮤니케이션 광장"}, {"name": "2·3차 협력사 지원", "display": "2·3차 협력사 지원", "english": "WITH CITY · 09", "headline": "공급망 전체로 이어지는 협력", "intro": "여러 생산 시설을 통로로 묶어 다양한 규모의 협력사가 함께하는 공급망을 표현했습니다.", "building": "연결된 산업시설"}];articles=[];stories=[];db={updated:null,added:0};events=[];groups=Object.create(null);notices=[];render();addEventListener('hashchange',render);
+programs=[{"name": "금융지원", "display": "금융지원", "english": "WITH CITY · 01", "headline": "설비 투자와 연구 개발에 필요한 자금", "intro": "높이가 다른 두 타워가 나란히 섭니다. 기업마다 다른 성장 단계와 투자 수요를 표현했습니다.", "building": "금융센터"}, {"name": "기술지원", "display": "기술지원", "english": "WITH CITY · 02", "headline": "공동 연구와 기술 교류", "intro": "층이 겹쳐지는 둥근 연구동은 서로 다른 기술이 만나 새로운 가능성을 만드는 과정을 담았습니다.", "building": "기술 연구센터"}, {"name": "제조혁신", "display": "제조혁신", "english": "WITH CITY · 03", "headline": "공정 개선과 품질 향상", "intro": "규칙적인 지붕과 생산동으로 반복되는 공정과 그 안에서 이루어지는 개선을 나타냈습니다.", "building": "스마트팩토리"}, {"name": "ESG", "display": "ESG", "english": "WITH CITY · 04", "headline": "환경과 안전을 생각하는 공급망", "intro": "층마다 정원을 둔 건물로 생산과 환경이 공존하는 현장을 상상했습니다.", "building": "친환경 캠퍼스"}, {"name": "인재육성", "display": "인재육성", "english": "WITH CITY · 05", "headline": "현장 교육과 전문 인력 양성", "intro": "강의동과 실습동을 잇는 회랑으로 배움이 현장 경험으로 이어지는 모습을 표현했습니다.", "building": "아카데미"}, {"name": "정보보호", "display": "정보보호", "english": "WITH CITY · 06", "headline": "기술과 정보를 보호하는 방법", "intro": "촘촘한 외벽은 기술과 정보를 지키며 협력하는 관계를 상징합니다.", "building": "디지털 보안센터"}, {"name": "협력사 종합평가", "display": "협력사 종합평가", "english": "WITH CITY · 07", "headline": "품질과 역량을 점검하는 과정", "intro": "두 동 사이의 다리로 진단과 개선 사이의 연결을 표현했습니다.", "building": "경쟁력 혁신센터"}, {"name": "협력사 소통", "display": "협력사 소통", "english": "WITH CITY · 08", "headline": "현장의 목소리를 나누는 공간", "intro": "두 고리가 만나는 중앙 광장은 서로 다른 기업이 의견을 나누는 공간입니다.", "building": "커뮤니케이션 광장"}, {"name": "2·3차 협력사 지원", "display": "2·3차 협력사 지원", "english": "WITH CITY · 09", "headline": "공급망 전체로 이어지는 협력", "intro": "여러 생산 시설을 통로로 묶어 다양한 규모의 협력사가 함께하는 공급망을 표현했습니다.", "building": "연결된 산업시설"}];
+notices=[];stories=[]
+const initial={
+  "updated": "2026-12-13",
+  "added": 3,
+  "articles": [
+    {
+      "published": "2026-11-13",
+      "title": "반도체 테크 세미나",
+      "category": "기술지원",
+      "url": "https://news.samsungsemiconductor.com/kr/칩스케치-ai-반도체-기술의-내일을-함께-열다-2026-반/"
+    },
+    {
+      "published": "2026-09-04",
+      "title": "협력회사 안전경영대회",
+      "category": "ESG",
+      "url": "https://news.samsungsemiconductor.com/kr/칩스케치-현장의-목소리가-모여-완성하는-안전문화-20/"
+    },
+    {
+      "published": "2026-04-03",
+      "title": "DS부문 상생협력 DAY",
+      "category": "협력사 소통",
+      "url": "https://news.samsung.com/kr/삼성전자-ds부문-2026년-상생협력-day-개최"
+    }
+  ]
+}
+
+async function openDirectory(){
+ try{
+  if(location.protocol==='file:')throw Error()
+  const res=await fetch('./news.json',{cache:'no-cache',signal:AbortSignal.timeout(3500)})
+  if(!res.ok)throw Error()
+  prepare(await res.json())
+ }catch{prepare(initial)}
+ render();addEventListener('hashchange',render)
+}
+openDirectory()
 </script></body></html>
